@@ -1,0 +1,58 @@
+# ==========================
+# FUNCIONES DE VISUALIZACIÓN
+# ==========================
+
+def mostrar_tramo(signal_orig, signal_sin, signal_con, fs, t_inicio, dur, titulo_base):
+    """
+    Muestra un zoom de dur segundos a partir de t_inicio
+    para comparar original vs cuantizada SIN y CON dither.
+    """
+    n0 = int(t_inicio * fs)
+    N  = int(dur * fs)
+    idx = slice(n0, n0 + N)
+
+    t_seg = np.arange(N) / fs + t_inicio
+    orig_seg = signal_orig[idx]
+    sin_seg  = signal_sin[idx]
+    con_seg  = signal_con[idx]
+
+    plt.figure(figsize=(12, 8))
+
+    # --- SIN dither ---
+    plt.subplot(2, 1, 1)
+    plt.plot(t_seg, orig_seg, label="Original", linewidth=1.8)
+    plt.step(t_seg, sin_seg, where='mid', label="Sin dither", linewidth=1.2)
+    plt.title(f"{titulo_base} - Original vs cuantizada SIN dither")
+    plt.xlabel("Tiempo [s]")
+    plt.ylabel("Amplitud")
+    plt.legend()
+    plt.grid(True)
+
+    # --- CON dither ---
+    plt.subplot(2, 1, 2)
+    plt.plot(t_seg, orig_seg, label="Original", linewidth=1.8)
+    plt.step(t_seg, con_seg, where='mid', label="Con dither", linewidth=1.2)
+    plt.title(f"{titulo_base} - Original vs cuantizada CON dither")
+    plt.xlabel("Tiempo [s]")
+    plt.ylabel("Amplitud")
+    plt.legend()
+    plt.grid(True)
+
+    plt.tight_layout()
+    plt.show()
+
+
+# ==========================
+# MOSTRAR GUITARRA Y PIANO
+# ==========================
+
+# Elige zonas donde sepas que hay sonido (ajusta si hace falta)
+t_inicio_guitarra = 5.0    # segundos
+t_inicio_piano    = 10.0   # segundos
+dur_zoom          = 0.02   # 20 ms
+
+mostrar_tramo(guitar_signal, guitar_sin_dither, guitar_con_dither,
+              fs_guitar, t_inicio_guitarra, dur_zoom, "Guitarra")
+
+mostrar_tramo(piano_signal, piano_sin_dither, piano_con_dither,
+              fs_piano, t_inicio_piano, dur_zoom, "Piano")
